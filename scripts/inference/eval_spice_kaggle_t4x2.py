@@ -74,11 +74,12 @@ def worker_eval(
     end_idx: int,
     test_jsonl_path: str,
     hf_token: str,
-    batch_size: int = 16,
-    save_every_batches: int = 50,
+    batch_size: int = 4,
+    save_every_batches: int = 100,
 ) -> None:
     os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
     os.environ["HF_TOKEN"] = hf_token
+    os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
     import torch
     from peft import PeftConfig, PeftModel
@@ -173,26 +174,41 @@ def worker_eval(
             flush=True,
         )
 
+    def generate_safe(sub_batch):
+        prompts = [
+            processor.apply_chat_template(
+                r["messages"][:1], tokenize=False, add_generation_prompt=True
+            )
+            for r in sub_batch
+        ]
+        try:
+            inputs = processor(text=prompts, return_tensors="pt", padding=True).to("cuda")
+            with torch.inference_mode():
+                generated_ids = model.generate(
+                    **inputs, do_sample=False, max_new_tokens=16
+                )
+            prompt_len = inputs["input_ids"].shape[1]
+            decoded = [
+                processor.decode(out_ids, skip_special_tokens=True)
+                for out_ids in generated_ids[:, prompt_len:]
+            ]
+            del inputs, generated_ids
+            return decoded
+        except torch.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if len(sub_batch) == 1:
+                raise
+            mid_b = len(sub_batch) // 2
+            return generate_safe(sub_batch[:mid_b]) + generate_safe(sub_batch[mid_b:])
+
     t0 = time.time()
     batches_done = 0
     for b_start in range(processed, total, batch_size):
         b_end = min(b_start + batch_size, total)
         batch = rows[b_start:b_end]
-        prompts = [
-            processor.apply_chat_template(
-                r["messages"][:1], tokenize=False, add_generation_prompt=True
-            )
-            for r in batch
-        ]
-        inputs = processor(text=prompts, return_tensors="pt", padding=True).to("cuda")
-        with torch.inference_mode():
-            generated_ids = model.generate(
-                **inputs, do_sample=False, max_new_tokens=16
-            )
+        responses = generate_safe(batch)
 
-        prompt_len = inputs["input_ids"].shape[1]
-        for row, out_ids in zip(batch, generated_ids[:, prompt_len:]):
-            resp = processor.decode(out_ids, skip_special_tokens=True)
+        for row, resp in zip(batch, responses):
             match = NUMBER_PATTERN.match(resp)
             if match is None:
                 continue
@@ -285,7 +301,7 @@ def main() -> None:
     procs = [
         ctx.Process(
             target=worker_eval,
-            args=(gpu_id, s, e, test_path, hf_token, 16, 50),
+            args=(gpu_id, s, e, test_path, hf_token, 4, 100),
         )
         for gpu_id, s, e in ranges
     ]
