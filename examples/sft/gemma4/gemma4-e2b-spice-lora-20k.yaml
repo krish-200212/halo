@@ -1,0 +1,47 @@
+# Gemma 4 E2B LoRA for SPICE formation-energy prediction.
+# Mount the private SPICE dataset at /mnt/spice and a private HF bucket at /outputs.
+
+model_name_or_path: google/gemma-4-E2B-it
+
+dataset: /mnt/outputs/spice-dataset-hf
+conversation_field: messages
+test_size: null
+assistant_message_template: "<|turn>model\n"
+
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+attn_implementation: eager # Gemma 4's audio tower does not support SDPA, must use eager.
+max_length: 4096
+packing: false
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+max_steps: 20000
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 32
+seed: 20261206
+
+eval_strategy: epoch
+save_strategy: steps
+save_steps: 500
+save_total_limit: 2
+save_only_model: false
+resume_from_checkpoint: true
+output_dir: /mnt/outputs/gemma4-e2b-spice-lora-20k
+
+logging_steps: 10
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+pad_token: <pad>
