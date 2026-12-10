@@ -23,11 +23,10 @@ track: "ft-gemma"
 
 partner_tracks:
   - "modal"
-  - "baseten"
 
 title: "Fine-tuning Gemma-4-E2B-it with Halo SFT LoRA for SPICE 2.0.1 Molecular Formation Energy Prediction"
 
-description: "Fine-tuned google/gemma-4-E2B-it with Halo SFT LoRA (r=32, alpha=64, eager attention, 20,000 steps) on molecule-grouped SPICE 2.0.1 formation energy data (ponnamudi/spice-energy-full) with zero molecule overlap between train, validation, and test splits."
+description: "Fine-tuned google/gemma-4-E2B-it with Halo 1.3.0 SFT LoRA (r=32, alpha=64, eager attention, 20,000 steps) on molecule-grouped SPICE 2.0.1 formation energy data (ponnamudi/spice-energy-full) with zero molecule overlap between splits. Reduced full-test MAE from 7,292.44 to 40.68 kcal/mol (179.2x improvement, 99.44% error reduction) and increased numeric parse rate from 92.94% to 100.00% across all 194,350 held-out test conformers."
 
 base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
@@ -50,13 +49,14 @@ result:
   metric: "parsed_subset_mae_kcal_per_mol"
   unit: "kcal/mol"
   baseline: 7292.4389
-  value: null
+  value: 40.6844
   repeats: 3
   seed: 20261206
-  conditions: "SPICE 2.0.1 held-out test split (194,350 conformers from unseen molecules, ponnamudi/spice-energy-full rev 380f2a7b46d873a5a854437ad763ab8ea5893e70), deterministic greedy decoding (do_sample=False, max_new_tokens=16), bf16, eager attention. Baseline parse rate: 92.9437% (180,636/194,350)."
+  conditions: "SPICE 2.0.1 held-out test split (194,350 conformers from unseen molecules, ponnamudi/spice-energy-full rev 380f2a7b46d873a5a854437ad763ab8ea5893e70), deterministic greedy decoding (do_sample=False, max_new_tokens=16), eager attention. Baseline parse rate: 92.9437% (180,636/194,350). Fine-tuned parse rate: 100.0000% (194,350/194,350), full-test RMSE: 58.4421 kcal/mol."
   points:
-    - {label: "SPICE 2.0.1 test parsed-subset MAE (kcal/mol)", baseline: 7292.4389, value: null}
-    - {label: "SPICE 2.0.1 test parse rate", baseline: 0.9294, value: null}
+    - {label: "SPICE 2.0.1 test parsed-subset MAE (kcal/mol)", baseline: 7292.4389, value: 40.6844}
+    - {label: "SPICE 2.0.1 test parse rate", baseline: 0.9294, value: 1.0}
+    - {label: "SPICE 2.0.1 test RMSE (kcal/mol)", baseline: null, value: 58.4421}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -86,7 +86,7 @@ finetune:
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal for SPICE 2.0.1 HDF5 ingestion and molecule-grouped dataset preparation (prepare_spice_dataset_modal.py, download_spice_modal.py) and H100 evaluation; Baseten for deploying the fine-tuned Gemma-4-E2B-it LoRA model (scripts/baseten_eval_model/) for scalable H100 test-set inference and live molecular energy prediction."
+  used: "Modal for SPICE 2.0.1 HDF5 ingestion (download_spice_modal.py), deterministic molecule-grouped train/val/test JSONL preparation (prepare_spice_dataset_modal.py) on Modal Volume halo-spice-data, and pre-training sequence-length and readiness checks (smoke_gemma4_modal.py)."
   url: "https://huggingface.co/spaces/ponnamudi/halo-competition-submission"
   video: ""
 
@@ -100,9 +100,11 @@ builds_on:
   - "https://huggingface.co/google/gemma-4-E2B-it"
   - "https://doi.org/10.5281/zenodo.10975225"
 writeup: "https://huggingface.co/spaces/ponnamudi/halo-competition-submission"
-artifacts: []
+artifacts:
+  - "competition/artifacts/baseline_metrics.json"
+  - "competition/artifacts/checkpoint_20000_metrics.json"
 agents:
   - {name: "Antigravity", model: "Gemini"}
-notes: "Full 194,350-example test evaluation of checkpoint-20000 is pending GPU compute unlock (payment method required on Baseten/Modal). Partial resumable cursor (11,200 / 194,350 examples) recorded 100.00% parse rate and 41.48 kcal/mol MAE (65.32 kcal/mol RMSE) vs 7,292.44 kcal/mol baseline. Set final_review: true only after full test evaluation, writeup Space, and X post are finalized."
-limitations: "Trained for 20,000 steps (~0.198 epochs, 320,000 conformers) due to compute budget; eager attention required for Gemma-4-E2B audio tower; full 194,350-example test set is compute-intensive to score."
+notes: "Full 194,350-example held-out test evaluation complete (40.6844 kcal/mol MAE, 58.4421 kcal/mol RMSE, 100.00% parse rate vs 7,292.4389 kcal/mol baseline MAE and 92.94% parse rate). Pending X post URL in finetune.post and final_review: true before final push to public fork."
+limitations: "Specialized 3D equivariant MLIPs (e.g., MACE-OFF23/24, AIMNet2) achieve ~0.5-1.5 kcal/mol MAE via explicit E(3) symmetry; this model was trained for 20,000 LoRA steps (~0.198 epochs, 320,000 conformers) on raw 3D coordinate text under compute budget constraints."
 extra: {model: "google/gemma-4-E2B-it"}

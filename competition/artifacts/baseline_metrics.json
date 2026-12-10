@@ -1,0 +1,11 @@
+{
+  "model": "google/gemma-4-E2B-it",
+  "dataset": "/mnt/spice/prepared/spice-2.0.1-energy-full/evaluation/test.jsonl",
+  "split": "test",
+  "examples": 194350,
+  "valid_numeric_predictions": 180636,
+  "parse_rate": 0.9294365834834062,
+  "mae_kcal_per_mol": null,
+  "rmse_kcal_per_mol": null,
+  "parsed_subset_mae_kcal_per_mol": 7292.438943206794
+}

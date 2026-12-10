@@ -1,0 +1,39 @@
+{
+  "model": "ponnamudi/gemma-spice-energy",
+  "base_model": "google/gemma-4-E2B-it",
+  "dataset": "ponnamudi/spice-energy-full",
+  "dataset_revision": "380f2a7b46d873a5a854437ad763ab8ea5893e70",
+  "split": "test",
+  "examples": 194350,
+  "valid_numeric_predictions": 194350,
+  "parse_rate": 1.0,
+  "mae_kcal_per_mol": 40.684428214353964,
+  "rmse_kcal_per_mol": 58.442084671834024,
+  "parsed_subset_mae_kcal_per_mol": 40.684428214353964,
+  "parsed_subset_rmse_kcal_per_mol": 58.442084671834024,
+  "base_cursor_examples": 11200,
+  "shards": [
+    {
+      "gpu_id": 0,
+      "start_idx": 11200,
+      "end_idx": 102775,
+      "examples": 91575,
+      "processed_examples": 91575,
+      "valid_numeric_predictions": 91575,
+      "sum_absolute_error": 3780090.90826716,
+      "sum_squared_error": 324697983.7970402,
+      "running_mae_kcal_per_mol": 41.27863399691138
+    },
+    {
+      "gpu_id": 1,
+      "start_idx": 102775,
+      "end_idx": 194350,
+      "examples": 91575,
+      "processed_examples": 91575,
+      "valid_numeric_predictions": 91575,
+      "sum_absolute_error": 3662365.616560955,
+      "sum_squared_error": 291309505.00103754,
+      "running_mae_kcal_per_mol": 39.99307252591816
+    }
+  ]
+}
