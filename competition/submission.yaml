@@ -104,6 +104,7 @@ artifacts:
   - "competition/artifacts/baseline_metrics_with_rmse.json"
   - "competition/artifacts/baseline_metrics.json"
   - "competition/artifacts/checkpoint_20000_metrics.json"
+  - "competition/artifacts/spice_error_analysis_and_general_check.json"
 agents:
   - {name: "Antigravity", model: "Gemini"}
 notes: "Full 194,350-example held-out test evaluations complete for both baseline and fine-tuned models (MAE: 7,612.51 -> 40.68 kcal/mol, 187.1x improvement; RMSE: 10,584.54 -> 58.44 kcal/mol, 181.1x improvement; parse rate: 92.99% -> 100.00%)."
