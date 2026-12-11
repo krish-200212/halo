@@ -93,7 +93,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
@@ -106,6 +106,6 @@ artifacts:
   - "competition/artifacts/checkpoint_20000_metrics.json"
 agents:
   - {name: "Antigravity", model: "Gemini"}
-notes: "Full 194,350-example held-out test evaluations complete for both baseline and fine-tuned models (MAE: 7,612.51 -> 40.68 kcal/mol, 187.1x improvement; RMSE: 10,584.54 -> 58.44 kcal/mol, 181.1x improvement; parse rate: 92.99% -> 100.00%). Pending X post URL in finetune.post and final_review: true before final push to public fork."
+notes: "Full 194,350-example held-out test evaluations complete for both baseline and fine-tuned models (MAE: 7,612.51 -> 40.68 kcal/mol, 187.1x improvement; RMSE: 10,584.54 -> 58.44 kcal/mol, 181.1x improvement; parse rate: 92.99% -> 100.00%)."
 limitations: "Specialized 3D equivariant MLIPs (e.g., MACE-OFF23/24, AIMNet2) achieve ~0.5-1.5 kcal/mol MAE via explicit E(3) symmetry; this model was trained for 20,000 LoRA steps (~0.198 epochs, 320,000 conformers) on raw 3D coordinate text under compute budget constraints."
 extra: {model: "google/gemma-4-E2B-it"}
