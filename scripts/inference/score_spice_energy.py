@@ -22,7 +22,7 @@ os.environ['LC_ALL'] = 'C.UTF-8'
 import torch
 from datasets import load_dataset, disable_progress_bar
 disable_progress_bar()
-from huggingface_hub import file_exists
+from huggingface_hub import file_exists, hf_hub_download
 from peft import PeftConfig, PeftModel
 from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor
 
@@ -58,6 +58,12 @@ def parse_arguments() -> argparse.Namespace:
         default=25,
         help="Save resumable progress after this many batches",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=20261206,
+        help="Random seed for reproducibility",
+    )
     return parser.parse_args()
 
 
@@ -78,6 +84,22 @@ def load_evaluation_rows(dataset_reference: str, split: str) -> Any:
             data_files={split: str(split_path)},
             split=split,
         )
+    # Handle SPICE prepared JSONL layout on Hugging Face Hub without downloading all splits
+    for candidate in (
+        f"prepared/spice-2.0.1-energy-full/evaluation/{split}.jsonl",
+        f"prepared/spice-2.0.1-energy-full/training/{split}.jsonl",
+    ):
+        if file_exists(repo_id=dataset_reference, repo_type="dataset", filename=candidate):
+            downloaded = hf_hub_download(
+                repo_id=dataset_reference,
+                repo_type="dataset",
+                filename=candidate,
+            )
+            return load_dataset(
+                "json",
+                data_files={split: downloaded},
+                split=split,
+            )
     return load_dataset(dataset_reference, split=split)
 
 
@@ -250,11 +272,15 @@ def score(
         "parsed_subset_mae_kcal_per_mol": (
             sum_absolute_error / parsed_count if parsed_count else None
         ),
+        "parsed_subset_rmse_kcal_per_mol": (
+            math.sqrt(sum_squared_error / parsed_count) if parsed_count else None
+        ),
     }
 
 
 def main() -> None:
     args = parse_arguments()
+    torch.manual_seed(args.seed)
     if args.batch_size < 1:
         raise ValueError("--batch-size must be at least one")
     if args.save_progress_every < 1:
