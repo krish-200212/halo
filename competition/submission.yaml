@@ -80,7 +80,7 @@ finetune:
   generated_with: []
   eval_command: "python scripts/inference/score_spice_energy.py --model ponnamudi/gemma-spice-energy --dataset ponnamudi/spice-energy-full --split test --batch-size 16 --output /tmp/metrics.json"
   eval_data: "ponnamudi/spice-energy-full"
-  post: ""
+  post: "https://x.com/GPonnamudi/status/2131659623388369314"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
